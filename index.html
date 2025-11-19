@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Full Screen Alert</title>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <style>
+        #alertBox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            font-size: 30px;
+            padding: 40px;
+            text-align: center;
+            z-index: 999999;
+        }
+
+        #alertBox h1 {
+            font-size: 50px;
+        }
+
+        #alertBox button {
+            margin-top: 30px;
+            font-size: 25px;
+            padding: 15px 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="alertBox">
+        <h1 id="alertTitle"></h1>
+        <p id="alertMessage"></p>
+        <button onclick="closeAlert()">Close</button>
+    </div>
+
+    <script>
+        const socket = io("http://localhost:5000");
+
+        socket.on("FULL_SCREEN_ALERT", (data) => {
+            // Show full screen popup
+            document.getElementById("alertTitle").innerHTML = data.title;
+            document.getElementById("alertMessage").innerHTML = data.message;
+            document.getElementById("alertBox").style.display = "block";
+
+            // Text to Speech (Voice Notification)
+            speak(data.title + " " + data.message);
+        });
+
+        // Voice Generator
+        function speak(text) {
+            let speech = new SpeechSynthesisUtterance();
+            speech.text = text;
+            speech.volume = 1;
+            speech.rate = 1;
+            speech.pitch = 1;
+            window.speechSynthesis.speak(speech);
+        }
+
+        function closeAlert() {
+            document.getElementById("alertBox").style.display = "none";
+        }
+    </script>
+
+</body>
+
+</html>
